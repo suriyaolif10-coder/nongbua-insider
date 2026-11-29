@@ -1,0 +1,190 @@
+{
+ "out": "output/nonsang-promo.mp4",
+ "theme": "pink",
+ "round_logos": [
+  "cdd.png",
+  "province-seal.png",
+  "otop.png"
+ ],
+ "tall_logos": [
+  "nbl-33-years.png"
+ ],
+ "title_logo": "title-2027.png",
+ "topbar_text": "ชม • ชิม • ช้อป",
+ "topbar_pill": "ของดีอำเภอโนนสัง",
+ "intro": {
+  "seconds": 3,
+  "kicker": "หนองบัวลำภูยกทัพของดี",
+  "pill": "ของดีอำเภอโนนสัง",
+  "sub": "ชม • ชิม • ช้อป"
+ },
+ "side_title": "มีอะไรบ้าง?",
+ "products": [
+  {
+   "clip": "clips/banana.mp4",
+   "at": 14,
+   "label": "กล้วยหอมทอง"
+  },
+  {
+   "clip": "clips/fish.mp4",
+   "at": 1,
+   "label": "ปลาตากแห้ง"
+  },
+  {
+   "clip": "clips/cloth.mp4",
+   "at": 3,
+   "label": "ผ้าทอมือ"
+  }
+ ],
+ "ribbon": "แวะมาอุดหนุน ของดีอำเภอโนนสัง!",
+ "end": {
+  "seconds": 3.5,
+  "line1": "แวะมาอุดหนุน",
+  "line2": "กันนะ!",
+  "sub": "ชม • ชิม • ช้อป  ของดีอำเภอโนนสัง"
+ },
+ "music": false,
+ "sfx": true,
+ "clips": [
+  {
+   "src": "clips/banana.mp4",
+   "caption_side": "left",
+   "captions": [
+    {
+     "from": 0.2,
+     "to": 5.2,
+     "lines": [
+      [
+       "มาเที่ยวงาน",
+       "text"
+      ],
+      [
+       "ของดีอำเภอโนนสัง!",
+       "box"
+      ]
+     ]
+    },
+    {
+     "from": 5.5,
+     "to": 15.8,
+     "lines": [
+      [
+       "กล้วยหอมทอง",
+       "box"
+      ],
+      [
+       "& ของฝากจากกล้วย",
+       "text"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "src": "clips/fish-intro.mp4",
+   "caption_side": "left",
+   "captions": [
+    {
+     "from": 0.2,
+     "to": 6.7,
+     "lines": [
+      [
+       "ชิมก่อน ช้อปเลย!",
+       "box"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "src": "clips/fish.mp4",
+   "duration": 9.3,
+   "caption_side": "left",
+   "mute": [
+    [
+     3.2,
+     3.9
+    ]
+   ],
+   "captions": [
+    {
+     "from": 0.2,
+     "to": 9.2,
+     "lines": [
+      [
+       "ปลาตากแห้ง",
+       "box"
+      ],
+      [
+       "ของดีบ้านเรา",
+       "text"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "src": "clips/cloth.mp4",
+   "duration": 7.3,
+   "caption_side": 340,
+   "mute": [
+    [
+     3.05,
+     3.8
+    ]
+   ],
+   "captions": [
+    {
+     "from": 0.2,
+     "to": 7.2,
+     "lines": [
+      [
+       "ผ้าทอมือ",
+       "box"
+      ],
+      [
+       "ลายสวย ทอเอง",
+       "text"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "src": "clips/thai-dress.mp4",
+   "start": 3.2,
+   "duration": 24.0,
+   "caption_side": "right",
+   "captions": [
+    {
+     "from": 0.3,
+     "to": 9,
+     "lines": [
+      [
+       "ผ้าทอ & ชุดผ้าไทย",
+       "box"
+      ],
+      [
+       "ใส่ได้ทุกงาน",
+       "text"
+      ]
+     ]
+    },
+    {
+     "from": 14,
+     "to": 23.9,
+     "lines": [
+      [
+       "ผ้าทอ & ชุดผ้าไทย",
+       "box"
+      ],
+      [
+       "ใส่ได้ทุกงาน",
+       "text"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

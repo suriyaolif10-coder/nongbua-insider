@@ -1,0 +1,410 @@
+<title>แพรพรรณลุ่มภู Text Pack</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;0,800;0,900;1,900&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Chakra+Petch:wght@500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.5/fix-webm-duration.js"></script>
+<style>
+/* Layout: one control strip, then four 9:16 template cards in a row (2 cols tablet, 1 col phone) */
+:root{
+  --bg:#F6F4F7; --surface:#FFFFFF; --fg:#1A1420; --muted:#6B6274; --line:#E4DEE8;
+  --accent:#D6157F; --accent-fg:#FFFFFF; --yellow:#FFE600;
+  --display:"Kanit","IBM Plex Sans Thai",system-ui,sans-serif;
+  --body:"IBM Plex Sans Thai",system-ui,sans-serif;
+  --mono:"Chakra Petch","IBM Plex Sans Thai",ui-monospace,monospace;
+  --checkA:#FFFFFF; --checkB:#E7E3EA;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121016; --surface:#1C1922; --fg:#F2EEF5; --muted:#A79FB0; --line:#2E2936;
+  --accent:#FF4FA8; --accent-fg:#1A0A12; --checkA:#2A2630; --checkB:#211E26; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121016; --surface:#1C1922; --fg:#F2EEF5; --muted:#A79FB0; --line:#2E2936;
+  --accent:#FF4FA8; --accent-fg:#1A0A12; --checkA:#2A2630; --checkB:#211E26; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1360px;margin:0 auto;padding-block:28px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:22px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+h1{font:800 clamp(26px,4vw,40px)/1.1 var(--display);margin:6px 0 0;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;max-width:62ch}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.controls label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+select,textarea,input[type=range]{font:inherit;color:var(--fg)}
+select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{display:grid;gap:10px;align-content:start;min-width:0}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tag{font:700 12px/1 var(--mono);letter-spacing:.14em;color:var(--fg)}
+.tag b{color:var(--accent);margin-right:6px}
+.hint{font-size:12px;color:var(--muted)}
+.stage{position:relative;width:100%;max-width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  background-color:var(--checkA);
+  background-image:linear-gradient(45deg,var(--checkB) 25%,transparent 25%),linear-gradient(-45deg,var(--checkB) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,var(--checkB) 75%),linear-gradient(-45deg,transparent 75%,var(--checkB) 75%);
+  background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0}
+.stage.bg-img{background-size:cover;background-position:center}
+.stage.bg-black{background:#000}
+.stage.bg-white{background:#fff}
+.stage canvas{display:block;width:100%;height:100%}
+textarea{width:100%;min-height:58px;resize:vertical;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.4}
+.size{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.size output{font:600 13px var(--mono);color:var(--fg);min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.btns{display:grid;grid-template-columns:1fr auto;gap:8px}
+button{font:600 14px var(--body);border-radius:10px;padding:10px 12px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+button:disabled{opacity:.55;cursor:progress}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.status{font-size:12px;color:var(--muted);min-height:1.4em}
+.status.err{color:var(--accent)}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">CapCut Text Template Pack</div>
+      <h1>แพรพรรณลุ่มภูสู่สากล 2026</h1>
+      <p class="sub">ข้อความเคลื่อนไหว 4 แบบ พื้นหลังโปร่งใส แก้ข้อความ ปรับขนาด แล้วดาวน์โหลดเป็น .webm (Alpha) ไปวางทับคลิปใน CapCut หรือ Premiere Pro ได้เลย</p>
+    </div>
+  </header>
+
+  <div class="controls" role="group" aria-label="ตั้งค่าการส่งออก">
+    <label for="ratio">สัดส่วนวิดีโอ
+      <select id="ratio">
+        <option value="1080x1920" selected>9:16 · 1080×1920</option>
+        <option value="1920x1080">16:9 · 1920×1080</option>
+        <option value="1080x1080">1:1 · 1080×1080</option>
+      </select></label>
+    <label for="dur">ความยาว
+      <select id="dur">
+        <option value="3">3 วินาที</option>
+        <option value="5" selected>5 วินาที</option>
+        <option value="8">8 วินาที</option>
+      </select></label>
+    <label for="bg">พื้นหลังตัวอย่าง
+      <select id="bg">
+        <option value="check">โปร่งใส (ลายตาราง)</option>
+        <option value="stage" selected>ภาพเวทีจากงาน</option>
+        <option value="market">ภาพตลาดจากงาน</option>
+        <option value="black">ดำ</option>
+        <option value="white">ขาว</option>
+      </select></label>
+    <span class="hint">พื้นหลังตัวอย่างใช้ดูอย่างเดียว ไฟล์ที่ดาวน์โหลดโปร่งใสเสมอ</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <span>ส่งออกด้วย Chrome หรือ Edge บนคอมพิวเตอร์จะได้ช่องโปร่งใส (Alpha) ครบ เบราว์เซอร์อื่นอาจได้ WebM พื้นดำ ถ้าโปรแกรมไม่รับ WebM ใช้ปุ่ม PNG แทนได้</span>
+    <span>ฟอนต์: Kanit · IBM Plex Sans Thai · Chakra Petch (Google Fonts)</span>
+  </footer>
+</div>
+
+<script>
+const BG_IMG = {stage:"__BG_STAGE__", market:"__BG_MARKET__"};
+
+/* ---------- helpers ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const prog=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const easeOut=p=>1-Math.pow(1-p,3);
+const easeBack=p=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)};
+const seg = (typeof Intl!=="undefined" && Intl.Segmenter) ? new Intl.Segmenter("th",{granularity:"grapheme"}) : null;
+const graphemes = s => seg ? Array.from(seg.segment(s),x=>x.segment) : Array.from(s);
+function fitSize(ctx, lines, font, base, maxW){
+  let fs=base;
+  for(let i=0;i<30;i++){
+    ctx.font=font(fs);
+    const w=Math.max(...lines.map(l=>ctx.measureText(l).width));
+    if(w<=maxW) break; fs*=0.94;
+  }
+  return fs;
+}
+function setSpacing(ctx,px){ if("letterSpacing" in ctx) ctx.letterSpacing=px+"px"; }
+
+/* ---------- 1. TITLE: bold + long shadow ---------- */
+function drawTitle(ctx,W,H,t,o){
+  const u=Math.min(W,H)/1080, lines=o.text.split("\n").filter(Boolean);
+  const font=fs=>`900 ${fs}px Kanit`;
+  ctx.textAlign="center"; ctx.textBaseline="alphabetic";
+  const fs=fitSize(ctx,lines,font,150*u*o.scale,W*0.86);
+  const lh=fs*1.12, L=Math.round(fs*0.22);
+  const total=lh*lines.length, top=H/2-total/2;
+  lines.forEach((line,i)=>{
+    const p=easeOut(prog(t,0.1+i*0.18,0.75+i*0.18));
+    const sp=easeOut(prog(t,0.5+i*0.18,1.3+i*0.18));
+    const y=top+lh*(i+0.82)+(1-p)*fs*0.6, x=W/2;
+    ctx.save(); ctx.globalAlpha=p; ctx.font=font(fs);
+    const shadow=i%2?"#3A0E52":"#5A1170";
+    const len=Math.max(1,Math.round(L*sp));
+    ctx.fillStyle=shadow;
+    for(let k=len;k>=1;k--) ctx.fillText(line,x+k,y+k);
+    ctx.lineJoin="round"; ctx.lineWidth=fs*0.05; ctx.strokeStyle=shadow; ctx.strokeText(line,x,y);
+    ctx.fillStyle=i%2?"#FF3D9A":"#FFFFFF"; ctx.fillText(line,x,y);
+    ctx.restore();
+  });
+}
+
+/* ---------- 2. LOCATION: small spaced caps, floating, outlined ---------- */
+function drawLocation(ctx,W,H,t,o){
+  const u=Math.min(W,H)/1080;
+  const text=o.text.split("\n")[0]||"";
+  const p=easeOut(prog(t,0.1,0.9)), float=Math.sin(t*2.2)*7*u*o.scale;
+  const fs0=46*u*o.scale;
+  ctx.save(); ctx.textBaseline="middle"; ctx.textAlign="left";
+  const track=fs0*(0.1+0.5*(1-p));
+  const font=fs=>`600 ${fs}px "IBM Plex Sans Thai"`;
+  setSpacing(ctx,track);
+  let fs=fs0; ctx.font=font(fs);
+  let tw=ctx.measureText(text).width;
+  const pin=fs*1.1, gap=fs*0.45, padX=fs*0.75, padY=fs*0.55;
+  const maxW=W*0.9-pin-gap-padX*2;
+  if(tw>maxW){fs*=maxW/tw; ctx.font=font(fs); tw=ctx.measureText(text).width;}
+  const bw=padX*2+pin+gap+tw, bh=fs+padY*2;
+  const x=W/2-bw/2, y=H/2-bh/2+float+(1-p)*30*u;
+  ctx.globalAlpha=p;
+  // eyebrow
+  const ef=Math.max(fs*0.42,10*u);
+  ctx.font=`700 ${ef}px "IBM Plex Sans Thai"`; setSpacing(ctx,ef*0.45);
+  ctx.fillStyle="#FFFFFF"; ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=8*u;
+  ctx.fillText("LOCATION · หนองบัวลำภู",x+4*u,y-ef*1.1);
+  // pill outline
+  ctx.shadowBlur=10*u; ctx.lineWidth=Math.max(2,fs*0.07); ctx.strokeStyle="#FFFFFF";
+  ctx.fillStyle="rgba(20,8,30,.28)";
+  ctx.beginPath(); ctx.roundRect(x,y,bw,bh,bh/2); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur=0;
+  // pin icon
+  const cx=x+padX+pin/2, cy=y+bh/2-pin*0.06, r=pin*0.34;
+  ctx.fillStyle="#FF3D9A";
+  ctx.beginPath(); ctx.arc(cx,cy-r*0.25,r,Math.PI*0.85,Math.PI*0.15); ctx.lineTo(cx,cy+r*1.25); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#FFFFFF"; ctx.beginPath(); ctx.arc(cx,cy-r*0.25,r*0.38,0,Math.PI*2); ctx.fill();
+  // text
+  ctx.font=font(fs); setSpacing(ctx,track); ctx.fillStyle="#FFFFFF";
+  ctx.shadowColor="rgba(0,0,0,.35)"; ctx.shadowBlur=6*u;
+  ctx.fillText(text,x+padX+pin+gap,y+bh/2+fs*0.04);
+  ctx.restore(); setSpacing(ctx,0);
+}
+
+/* ---------- 3. DATE: heavy numerals in a drawn frame ---------- */
+function drawDate(ctx,W,H,t,o){
+  const u=Math.min(W,H)/1080, text=(o.text.split("\n")[0]||"");
+  const parts=text.split(/(\d+)/).filter(s=>s!=="").map(s=>({s,num:/^\d+$/.test(s)}));
+  let big=130*u*o.scale;
+  const fBig=fs=>`700 ${fs}px "Chakra Petch"`, fSm=fs=>`700 ${fs}px "Chakra Petch"`;
+  const measure=b=>parts.reduce((w,p)=>{ctx.font=p.num?fBig(b):fSm(b*0.48);return w+ctx.measureText(p.s).width},0);
+  let tw=measure(big); const maxW=W*0.84;
+  if(tw>maxW){big*=maxW/tw; tw=measure(big);}
+  const padX=big*0.32, padY=big*0.2, bw=tw+padX*2, bh=big*1.05+padY*2;
+  const x=W/2-bw/2, y=H/2-bh/2;
+  ctx.save();
+  // frame draw-on
+  const fp=easeOut(prog(t,0.05,0.9)), lw=Math.max(3,big*0.07), per=2*(bw+bh);
+  ctx.lineWidth=lw; ctx.strokeStyle="#FFFFFF"; ctx.lineJoin="miter";
+  ctx.shadowColor="rgba(0,0,0,.4)"; ctx.shadowBlur=10*u;
+  ctx.setLineDash([per*fp,per]); ctx.beginPath(); ctx.rect(x,y,bw,bh); ctx.stroke(); ctx.setLineDash([]);
+  // corner block shadow
+  ctx.shadowBlur=0; ctx.globalAlpha=easeOut(prog(t,0.6,1.0));
+  ctx.fillStyle="#D6157F"; ctx.fillRect(x+lw*1.6,y+bh+lw*0.5,bw,lw*1.4); ctx.fillRect(x+bw+lw*0.5,y+lw*1.6,lw*1.4,bh);
+  // label tab
+  const lf=big*0.2; ctx.font=`700 ${lf}px "IBM Plex Sans Thai"`; setSpacing(ctx,lf*0.2);
+  const lt="วันจัดงาน", ltw=ctx.measureText(lt).width;
+  ctx.fillStyle="#D6157F"; ctx.fillRect(x-lw/2,y-lf*1.7,ltw+lf*1.2,lf*1.7);
+  ctx.fillStyle="#FFFFFF"; ctx.textBaseline="middle"; ctx.textAlign="left"; ctx.fillText(lt,x-lw/2+lf*0.6,y-lf*0.82);
+  setSpacing(ctx,0);
+  // text with count-up numbers
+  ctx.globalAlpha=1; ctx.textBaseline="alphabetic";
+  const cp=easeOut(prog(t,0.25,1.1)), base=y+padY+big*0.88;
+  let cx=x+padX;
+  ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=8*u;
+  for(const p of parts){
+    if(p.num){
+      ctx.font=fBig(big); const w=ctx.measureText(p.s).width;
+      const n=parseInt(p.s,10), shown=String(Math.round(n*cp)).padStart(p.s.length===1?1:p.s.length,"0");
+      ctx.fillStyle="#FFE600"; ctx.textAlign="center"; ctx.fillText(cp<1?shown:p.s,cx+w/2,base); cx+=w;
+    }else{
+      ctx.font=fSm(big*0.48); const w=ctx.measureText(p.s).width;
+      ctx.globalAlpha=easeOut(prog(t,0.5,1.1)); ctx.fillStyle="#FFFFFF"; ctx.textAlign="left";
+      ctx.fillText(p.s,cx,base-big*0.06); ctx.globalAlpha=1; cx+=w;
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- 4. CALL: bouncy yellow, thick black outline ---------- */
+function drawCall(ctx,W,H,t,o){
+  const u=Math.min(W,H)/1080, lines=o.text.split("\n").filter(Boolean);
+  const font=fs=>`italic 900 ${fs}px Kanit`;
+  const fs=fitSize(ctx,lines,font,170*u*o.scale,W*0.8);
+  const lh=fs*1.08, sw=fs*0.16, total=lh*lines.length;
+  const pulse=1+0.035*Math.sin(Math.max(0,t-1.4)*6.5);
+  ctx.save();
+  ctx.translate(W/2,H/2); ctx.rotate(-4*Math.PI/180); ctx.scale(pulse,pulse);
+  ctx.textBaseline="alphabetic"; ctx.textAlign="left"; ctx.lineJoin="round"; ctx.miterLimit=2;
+  let idx=0;
+  lines.forEach((line,li)=>{
+    ctx.font=font(fs);
+    const gs=graphemes(line), ws=gs.map(g=>ctx.measureText(g).width), lw=ws.reduce((a,b)=>a+b,0);
+    let x=-lw/2; const y=-total/2+lh*(li+0.8);
+    gs.forEach((g,gi)=>{
+      const st=0.05+idx*0.055, p=prog(t,st,st+0.42), s=p<=0?0:easeBack(p);
+      const hop=Math.sin(prog(t,st,st+0.42)*Math.PI)*fs*0.18;
+      const wob=Math.sin(t*7+idx*0.9)*fs*0.012*(t>1.4?1:0);
+      if(s>0){
+        ctx.save(); ctx.translate(x+ws[gi]/2,y-fs*0.35-hop+wob); ctx.scale(s,s); ctx.translate(-ws[gi]/2,fs*0.35);
+        ctx.fillStyle="#000"; ctx.strokeStyle="#000"; ctx.lineWidth=sw;
+        ctx.strokeText(g,fs*0.07,fs*0.07); ctx.fillText(g,fs*0.07,fs*0.07);   // hard drop shadow
+        ctx.strokeText(g,0,0);
+        ctx.fillStyle="#FFE600"; ctx.fillText(g,0,0);
+        ctx.restore();
+      }
+      x+=ws[gi]; idx++;
+    });
+  });
+  // pop burst lines
+  const bp=prog(t,0.55+idx*0.02,0.95+idx*0.02);
+  if(bp>0&&bp<1){
+    ctx.strokeStyle="#000"; ctx.lineCap="round"; ctx.lineWidth=fs*0.07; ctx.globalAlpha=1-bp;
+    const R=fs*1.2+bp*fs*0.6, rx=W*0.0;
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([dx,dy])=>{
+      for(let k=-1;k<=1;k++){
+        const a=Math.atan2(dy,dx)+k*0.28, cx=dx*(total*0.9+rx), cy=dy*total*0.55;
+        ctx.beginPath(); ctx.moveTo(cx+Math.cos(a)*fs*0.25,cy+Math.sin(a)*fs*0.25);
+        ctx.lineTo(cx+Math.cos(a)*(fs*0.25+R*0.25),cy+Math.sin(a)*(fs*0.25+R*0.25)); ctx.stroke();
+      }
+    });
+  }
+  ctx.restore();
+}
+
+/* ---------- templates ---------- */
+const TEMPLATES=[
+  {id:"title",n:"01",label:"TITLE",hint:"Bold + Long Shadow",text:"แพรพรรณลุ่มภู\nสู่สากล 2026",draw:drawTitle,multi:true},
+  {id:"location",n:"02",label:"LOCATION",hint:"ตัวเล็ก ลอยบน มีขอบ",text:"สนามสมเด็จพระนเรศวรมหาราช",draw:drawLocation},
+  {id:"date",n:"03",label:"DATE",hint:"ตัวเลขหนา มีกรอบ",text:"29 พ.ย. - 3 ธ.ค. 69",draw:drawDate},
+  {id:"call",n:"04",label:"CALL",hint:"เด้ง ๆ สีเหลือง ขอบดำ",text:"เริ่มแล้ว!\nมาเด้อ!",draw:drawCall,multi:true},
+];
+
+const $=s=>document.querySelector(s);
+const state={ratio:[1080,1920],dur:5,bg:"stage"};
+let downloads=null;
+
+function buildCards(){
+  const grid=$("#grid");
+  TEMPLATES.forEach(tp=>{
+    tp.scale=1;
+    const card=document.createElement("section"); card.className="card"; card.setAttribute("aria-label",tp.label);
+    card.innerHTML=`
+      <div class="card-head"><span class="tag"><b>${tp.n}</b>${tp.label}</span><span class="hint">${tp.hint}</span></div>
+      <div class="stage"><canvas></canvas></div>
+      <textarea id="txt-${tp.id}" rows="${tp.multi?2:1}" aria-label="ข้อความ ${tp.label}"></textarea>
+      <div class="size"><label for="sz-${tp.id}">ขนาดฟอนต์</label><input type="range" id="sz-${tp.id}" min="50" max="160" step="5" value="100"><output id="out-${tp.id}">100%</output></div>
+      <div class="btns"><button class="primary" id="webm-${tp.id}">ดาวน์โหลด .webm</button><button id="png-${tp.id}" title="ภาพนิ่ง PNG โปร่งใส">PNG</button></div>
+      <div class="status" id="st-${tp.id}" aria-live="polite"></div>`;
+    grid.appendChild(card);
+    tp.stage=card.querySelector(".stage"); tp.canvas=card.querySelector("canvas");
+    const ta=card.querySelector("textarea"); ta.value=tp.text;
+    ta.addEventListener("input",()=>{tp.text=ta.value; tp.t0=performance.now();});
+    const sz=card.querySelector("input"), out=card.querySelector("output");
+    sz.addEventListener("input",()=>{tp.scale=sz.value/100; out.textContent=sz.value+"%";});
+    card.querySelector(`#webm-${tp.id}`).addEventListener("click",()=>exportWebm(tp));
+    card.querySelector(`#png-${tp.id}`).addEventListener("click",()=>exportPng(tp));
+    tp.status=card.querySelector(".status");
+  });
+}
+
+function applyStage(){
+  const [w,h]=state.ratio;
+  TEMPLATES.forEach(tp=>{
+    tp.stage.style.aspectRatio=`${w} / ${h}`;
+    tp.stage.classList.remove("bg-img","bg-black","bg-white");
+    tp.stage.style.backgroundImage="";
+    if(state.bg==="stage"||state.bg==="market"){tp.stage.classList.add("bg-img");tp.stage.style.backgroundImage=`url(${BG_IMG[state.bg]})`;}
+    else if(state.bg==="black") tp.stage.classList.add("bg-black");
+    else if(state.bg==="white") tp.stage.classList.add("bg-white");
+  });
+}
+
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function loop(now){
+  const [w,h]=state.ratio, dpr=Math.min(2,window.devicePixelRatio||1);
+  TEMPLATES.forEach(tp=>{
+    const cw=Math.round(tp.stage.clientWidth*dpr), ch=Math.round(cw*h/w);
+    if(tp.canvas.width!==cw||tp.canvas.height!==ch){tp.canvas.width=cw;tp.canvas.height=ch;}
+    const ctx=tp.canvas.getContext("2d");
+    const cyc=state.dur+0.6;
+    const t=reduce?state.dur:((now-(tp.t0||0))/1000)%cyc;
+    ctx.clearRect(0,0,cw,ch);
+    tp.draw(ctx,cw,ch,Math.min(t,state.dur),tp);
+  });
+  requestAnimationFrame(loop);
+}
+
+function setStatus(tp,msg,err){tp.status.textContent=msg;tp.status.classList.toggle("err",!!err);}
+function fname(tp,ext){return `praepan2026-${tp.id}-${state.ratio[0]}x${state.ratio[1]}.${ext}`;}
+
+async function save(tp,filename,blob){
+  if(!downloads){setStatus(tp,"ดาวน์โหลดได้เมื่อเปิดหน้านี้ใน claude.ai",true);return;}
+  try{await downloads.save({filename,data:blob});setStatus(tp,"บันทึกแล้ว: "+filename);}
+  catch(e){
+    const c=e&&e.code;
+    setStatus(tp,c==="declined"?"ยกเลิกการบันทึกแล้ว":c==="rate_limited"?"มีหน้าต่างบันทึกเปิดอยู่ ลองใหม่อีกครั้ง":c==="host_unavailable"?"แอปนี้บันทึกไฟล์ไม่ได้ เปิดในเบราว์เซอร์บนคอมพิวเตอร์แทน":"บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง",true);
+  }
+}
+
+function exportPng(tp){
+  const [W,H]=state.ratio, c=document.createElement("canvas"); c.width=W; c.height=H;
+  tp.draw(c.getContext("2d"),W,H,state.dur,tp);
+  c.toBlob(b=>b&&save(tp,fname(tp,"png"),b),"image/png");
+}
+
+let busy=false;
+async function exportWebm(tp){
+  if(busy) return;
+  if(typeof MediaRecorder==="undefined"){setStatus(tp,"เบราว์เซอร์นี้อัดวิดีโอไม่ได้ ใช้ Chrome หรือ Edge",true);return;}
+  const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
+  if(!mime){setStatus(tp,"เบราว์เซอร์นี้สร้าง WebM ไม่ได้ ใช้ Chrome หรือ Edge",true);return;}
+  busy=true; const btns=document.querySelectorAll("button"); btns.forEach(b=>b.disabled=true);
+  const [W,H]=state.ratio, D=state.dur, c=document.createElement("canvas"); c.width=W; c.height=H;
+  const ctx=c.getContext("2d",{alpha:true});
+  tp.draw(ctx,W,H,0,tp);
+  const stream=c.captureStream(30), rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:16e6}), chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const done=new Promise(r=>rec.onstop=r);
+  rec.start(250);
+  const t0=performance.now();
+  await new Promise(res=>{
+    const step=now=>{
+      const t=(now-t0)/1000;
+      ctx.clearRect(0,0,W,H); tp.draw(ctx,W,H,Math.min(t,D),tp);
+      setStatus(tp,`กำลังอัด ${Math.min(t,D).toFixed(1)} / ${D} วินาที… อย่าสลับแท็บ`);
+      if(t<D+0.1) requestAnimationFrame(step); else res();
+    };
+    requestAnimationFrame(step);
+  });
+  rec.stop(); await done; stream.getTracks().forEach(t=>t.stop());
+  let blob=new Blob(chunks,{type:"video/webm"});
+  try{ if(window.ysFixWebmDuration) blob=await ysFixWebmDuration(blob,D*1000,{logger:false}); }catch(e){}
+  setStatus(tp,`อัดเสร็จ (${(blob.size/1048576).toFixed(1)} MB) กำลังบันทึก…`);
+  btns.forEach(b=>b.disabled=false); busy=false;
+  await save(tp,fname(tp,"webm"),blob);
+}
+
+/* ---------- boot ---------- */
+buildCards();
+$("#ratio").addEventListener("change",e=>{state.ratio=e.target.value.split("x").map(Number);applyStage();});
+$("#dur").addEventListener("change",e=>{state.dur=Number(e.target.value);});
+$("#bg").addEventListener("change",e=>{state.bg=e.target.value;applyStage();});
+applyStage();
+const fontsReady=Promise.all([
+  'italic 900 40px Kanit','900 40px Kanit','600 40px "IBM Plex Sans Thai"','700 40px "IBM Plex Sans Thai"','700 40px "Chakra Petch"'
+].map(f=>document.fonts.load(f,"แพรพรรณ 2026")).concat(document.fonts.ready)).catch(()=>{});
+Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))]).then(()=>{
+  const now=performance.now(); TEMPLATES.forEach(tp=>tp.t0=now); requestAnimationFrame(loop);
+});
+(async()=>{ try{ downloads=window.claude?await window.claude.use("downloads"):null; }catch(e){downloads=null;}
+  if(!downloads) TEMPLATES.forEach(tp=>setStatus(tp,"ปุ่มดาวน์โหลดใช้ได้เมื่อเปิดใน claude.ai")); })();
+</script>

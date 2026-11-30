@@ -29,7 +29,11 @@ Everything is local: fonts and the event logos are in `assets/`, and the sound e
    The person talking on camera in a selfie clip is **not** the interviewer: keep their voice.
 5. No background music (`"music": false`); keep the sound effects.
 6. Include the logos in `assets/logos/` and the wording "ของดีอำเภอโนนสัง".
-7. The event year is **2027** (`title-2027.png`). Leave out "ภูมิภาค ครั้งที่ 2".
+7. The event year is **2027**. Leave out "ภูมิภาค ครั้งที่ 2".
+8. The title uses the user's **"Bold Long Shadow"** style, drawn from text (`title_text` + `title_style`).
+   Its CSS: Prompt 900, colour #FFE600, eight 1px…8px #7A0C14 shadows, then `9px 9px 12px rgba(0,0,0,.45)`,
+   line-height 0.9, `rotate(-1.5deg)`. Depth and blur scale with the font size (they were written for 84px).
+   The pink 3D title logo (`title-2027.png`) is kept as an alternative.
 
 ## Steps
 1. **Look at every clip.** Extract a strip of frames per clip with ffmpeg and read them, to learn:
@@ -60,6 +64,7 @@ Everything is local: fonts and the event logos are in `assets/`, and the sound e
 | `out`, `workdir` | output video path; scratch folder (optional) |
 | `theme` | `pink` / `yellow` / `green`, or `{bg, stripe, hot, light, ink}` RGB lists |
 | `round_logos`, `tall_logos`, `title_logo` | logo files (see `assets/logos/`) |
+| `title_text`, `title_style` | draw the title from text instead of `title_logo`: lines + `{fill, shadow, depth, blur, rotate, line_height, font}` |
 | `topbar_text`, `topbar_pill`, `side_title`, `ribbon` | texts |
 | `intro` | `{seconds, kicker, pill, sub}`; omit to skip the intro |
 | `end` | `{seconds, line1, line2, sub}` |

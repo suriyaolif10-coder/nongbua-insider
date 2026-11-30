@@ -114,9 +114,38 @@ class Gfx:
         run(['ffmpeg', '-v', 'error', '-y', '-ss', str(t), '-i', self.path(clip), '-frames:v', '1', '-vf', 'scale=640:-1', out])
         return out
 
+    def title_image(self, lines, st, size=220):
+        """'Bold Long Shadow' title: Prompt Black, solid fill, a stepped 1px..depth diagonal
+        shadow, a soft drop shadow under it, and a slight tilt (CSS: rotate(-1.5deg))."""
+        hexrgb = lambda h: tuple(int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4))
+        fill, sh = hexrgb(st.get('fill', '#FFE600')), hexrgb(st.get('shadow', '#7A0C14'))
+        k = size / 84.0                                   # the CSS was written for 84px
+        depth = round(st.get('depth', 8) * k); blur = st.get('blur', 12) * k
+        f = ImageFont.truetype(os.path.join(ASSETS, 'fonts', st.get('font', 'Prompt-Black.ttf')), size)
+        dd = ImageDraw.Draw(Image.new('L', (1, 1)))
+        boxes = [dd.textbbox((0, 0), s, font=f) for s in lines]
+        lh = size * st.get('line_height', 0.9); top_pad = size * .45
+        wmax = max(b[2] - b[0] for b in boxes)
+        Wc = int(wmax + depth * 2 + blur * 4 + 40); Hc = int(top_pad + lh * (len(lines) - 1) + size * 1.35 + depth + blur * 4)
+        mask = Image.new('L', (Wc, Hc), 0); md = ImageDraw.Draw(mask)
+        for i, (s, b) in enumerate(zip(lines, boxes)):
+            md.text(((Wc - depth - (b[2] - b[0])) / 2 - b[0], top_pad + i * lh), s, font=f, fill=255)
+        out = Image.new('RGBA', (Wc, Hc), (0, 0, 0, 0))
+        soft = Image.new('RGBA', (Wc, Hc), (0, 0, 0, 0))
+        soft.paste((0, 0, 0, round(255 * .45)), (depth + 1, depth + 1), mask)
+        out.alpha_composite(soft.filter(ImageFilter.GaussianBlur(blur / 2)))
+        for j in range(depth, 0, -1):
+            layer = Image.new('RGBA', (Wc, Hc), (0, 0, 0, 0)); layer.paste(sh + (255,), (j, j), mask); out.alpha_composite(layer)
+        face = Image.new('RGBA', (Wc, Hc), (0, 0, 0, 0)); face.paste(fill + (255,), (0, 0), mask); out.alpha_composite(face)
+        out = out.rotate(-st.get('rotate', -1.5), expand=True, resample=Image.BICUBIC)
+        return out.crop(out.getbbox())
+
     # ---- graphics ----
     def build(self):
         c, T, wk = self.cfg, self.T, self.work
+        if c.get('title_text'):          # draw the title from text instead of using a logo file
+            p = os.path.join(wk, 'title_text.png')
+            self.title_image(c['title_text'], c.get('title_style', {})).save(p); c['title_logo'] = p
         # background with every static element
         G = Image.new('RGB', (W, H), T['bg']); self.stripes(G); d = ImageDraw.Draw(G)
         d.polygon([(0, 0), (W, 0), (W, 120)] + [(x, 120 + 18 * math.sin(x / 90)) for x in range(W, -1, -10)], fill=T['hot'])

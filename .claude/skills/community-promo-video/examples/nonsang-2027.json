@@ -9,7 +9,19 @@
  "tall_logos": [
   "nbl-33-years.png"
  ],
- "title_logo": "title-2027.png",
+ "title_text": [
+  "แพรพรรณลุ่มภู",
+  "สู่สากล 2027"
+ ],
+ "title_style": {
+  "fill": "#FFE600",
+  "shadow": "#7A0C14",
+  "depth": 8,
+  "blur": 12,
+  "rotate": -1.5,
+  "line_height": 0.9,
+  "font": "Prompt-Black.ttf"
+ },
  "topbar_text": "ชม • ชิม • ช้อป",
  "topbar_pill": "ของดีอำเภอโนนสัง",
  "intro": {

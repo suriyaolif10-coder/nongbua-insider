@@ -1,0 +1,59 @@
+=== Prompt สำหรับ Google Flow (ใส่หน้าผู้ชายเสื้อขาว ลงภาพแบบ lookbook) ===
+
+[วิธีใช้]
+1) ใน Flow เลือกสร้างภาพ (Image / Ingredients) แล้วอัปโหลดรูปเซลฟี่ 3 รูป
+   - ถ้าครอปได้ ให้ครอปเหลือเฉพาะ "ผู้ชายเสื้อขาว" (คนขวาสุด) จะได้หน้าแม่นขึ้น
+2) วาง Prompt ภาษาอังกฤษด้านล่าง (Flow เข้าใจอังกฤษดีกว่า) แล้วกดสร้าง 4 รูป เลือกรูปที่หน้าเหมือนที่สุด
+3) ถ้าหน้ายังไม่เหมือน ใช้ Prompt เสริมท้ายไฟล์
+
+---------------- PROMPT (English) ----------------
+Use the man in the white pinstripe sports shirt from the reference photos as the ONLY model.
+Keep his exact face, identity, face shape, eyes, nose, smile, skin tone, short black side-parted
+hair and light moustache. Same person in every pose. Do not use the woman or children.
+
+Create a vertical 4:5 Thai fashion lookbook poster, magazine editorial style, on a plain warm
+beige / cream studio background (#EBD9BF), soft even studio light, high detail, photorealistic.
+
+He wears a traditional Thai men's outfit (Rattanakosin era style):
+1. deep teal-green silk jacket with a mandarin collar and small gold woven motifs
+2. cream silk raj-pattern shirt with fabric buttons underneath
+3. gold ring with a red gemstone
+4. hand-woven silk waist sash, brown-black diamond pattern, tied at the waist
+5. charcoal hand-woven mudmee "chong kraben" wrap pants
+
+Layout:
+- The same man in 3 poses at different sizes, overlapping like a collage:
+  a small full-body standing pose at the top centre, a large half-body pose at the bottom left
+  touching his temple with a confident smile, and a three-quarter pose on the right with one
+  hand on his hip, the other holding his jacket collar.
+- Thai numerals ๑. ๒. ๓. ๔. ๕. placed next to the outfit parts.
+- Right column: each item shown separately as a neat cut-out flat-lay (folded jacket, folded shirt,
+  ring, folded sash, folded pants), each with a short Thai caption in dark brown.
+- Top-left title block in elegant serif: "NONSANG" / "COLLECTION" and the Thai title "ของดีโนนสัง".
+- Top centre: a short 2-line Thai rhyme in dark brown.
+- A large thin outlined vertical word "NONSANG" running up the bottom-right edge.
+- Colour palette: beige background, dark brown text, teal green, cream and gold accents.
+Clean typography, correct Thai spelling, no extra people, no watermark, no logos.
+
+---------------- ข้อความไทยที่อยากให้ขึ้นในภาพ (แก้ได้) ----------------
+หัวเรื่อง: ของดีโนนสัง
+กลอน: "ผ้าทอบ้านเฮา ใส่แล้วเท่สุดใจ / ของดีโนนสัง ภูมิใจไทยแท้"
+คำบรรยายชิ้นผ้า:
+๑.เสื้อไหมสีเขียวหัวเป็ด
+๒.เสื้อราชปะแตนสีครีม
+๓.แหวนทอง
+๔.ผ้าคาดเอวทอมือ
+๕.โจงกระเบนผ้ามัดหมี่สีดำ
+
+---------------- Prompt เสริม (ถ้าหน้าไม่เหมือน) ----------------
+Make the face match the reference man more closely: same eyes, same nose, same smile lines,
+same moustache, same hairline. Keep everything else the same.
+
+---------------- Prompt เสริม (ถ้าตัวหนังสือไทยเพี้ยน) ----------------
+Remove all text from the image, keep only the photos, items and background.
+(แล้วค่อยใส่ตัวหนังสือไทยเองใน Canva / CapCut หรือให้ Claude ใส่ให้ จะคมและสะกดถูกกว่า)
+
+---------------- ถ้าจะทำเป็นวิดีโอใน Flow (Veo) ----------------
+Starting from this lookbook image, a slow cinematic push-in. The man in the large pose on the
+right gently adjusts his jacket collar and smiles at the camera; fabric moves slightly; soft
+warm studio light; 8 seconds; no text changes, no extra people.

@@ -75,10 +75,10 @@ EDL = [
     ("A", 18.40, 2.78, 1.0, "crop", 0.42),       # พิธีกร "ไปชมกันเลยครับ"
     ("B", 5.90, 4.00, 1.0, "fit", 0.50),         # CHECK IN: ป้ายไม้
     ("B", 1.50, 2.40, 1.0, "crop", 0.50),        # SHARE: หนอง
-    ("B", 13.90, 1.10, 0.6, "fit", 0.50),        # SHARE: นา
-    ("B", 0.77, 0.58, 0.4, "crop", 0.50),        # SHARE: โคก
+    ("B", 13.85, 1.00, 0.55, "fit", 0.50),       # SHARE: นา
+    ("B", 11.20, 1.25, 0.86, "crop", 0.50),       # SHARE: โคก
     ("B", 16.00, 0.85, 0.55, "crop", 0.55),      # SHARE: ชวนแชร์
-    ("B", 16.90, 2.50, 0.65, "crop", 0.50),      # GIFT: ถือแตงกวา
+    ("B", 16.90, 1.95, 0.5, "crop", 0.50),       # GIFT: ถือแตงกวา (ตัดก่อนต้นฉบับมืดลง)
     ("Bstill", 0.30, 4.00, 1.0, "crop", 0.50),   # ปิด: ผู้หญิงกลางทุ่ง
 ]
 
@@ -237,11 +237,11 @@ def chip(label, size):
 # ============================ ภาพ ============================
 def read_segment(path, t0, dur, speed):
     n = max(1, int(round(dur / speed * FPS)))
-    vf = f"setpts=(PTS-STARTPTS)/{speed}"
+    vf = f"trim=start={t0}:duration={dur},setpts=(PTS-STARTPTS)/{speed}"
     if speed < 1:
         vf += f",minterpolate=fps={FPS}:mi_mode=blend"
     vf += f",fps={FPS},scale=1920:1080:flags=lanczos"
-    cmd = ["ffmpeg", "-v", "error", "-ss", f"{t0}", "-t", f"{dur + 0.2}", "-i", path, "-vf", vf,
+    cmd = ["ffmpeg", "-v", "error", "-i", path, "-vf", vf,  # ตัดแบบแม่นยำ
            "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     raw = subprocess.run(cmd, capture_output=True, check=True).stdout
     fr = np.frombuffer(raw, np.uint8).reshape(-1, 1080, 1920, 3)

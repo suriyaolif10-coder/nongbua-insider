@@ -28,7 +28,8 @@ SR = 48000
 YELLOW = (255, 222, 0)
 WHITE = (255, 255, 255)
 
-OUTPUTS = ["16x9"]  # ใส่ "9x16" เพิ่มถ้าต้องการแนวตั้ง
+OUTPUTS = ["16x9"]
+MUSIC = False  # True = ใส่ดนตรีประกอบ (แคน + ฉิ่ง)  # ใส่ "9x16" เพิ่มถ้าต้องการแนวตั้ง
 A_OFFSET = 3.0  # คลิปพิธีกรเริ่มที่วินาทีที่ 3 ของคลิปตัด (หลังไตเติ้ลเปิด)
 
 # ---------------- ซับตามเสียงพูด (เวลา = เวลาในคลิปพิธีกร) ----------------
@@ -387,7 +388,7 @@ def build_audio(a_path, total, cue_times, out_wav):
     i = int(A_OFFSET * SR)
     speech[i:i + len(a)] = a[: N - i]
     speech *= 0.85 / (np.abs(speech).max() + 1e-9)
-    music = make_music(total)
+    music = make_music(total) if MUSIC else np.zeros(N, np.float32)
     t = np.arange(N) / SR
     talk = ((t > A_OFFSET - 0.3) & (t < A_OFFSET + len(a) / SR + 0.2)).astype(np.float32)
     talk = np.convolve(talk, np.ones(SR // 3) / (SR // 3), "same")

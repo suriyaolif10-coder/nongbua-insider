@@ -28,6 +28,7 @@ SR = 48000
 YELLOW = (255, 222, 0)
 WHITE = (255, 255, 255)
 
+OUTPUTS = ["16x9"]  # ใส่ "9x16" เพิ่มถ้าต้องการแนวตั้ง
 A_OFFSET = 3.0  # คลิปพิธีกรเริ่มที่วินาทีที่ 3 ของคลิปตัด (หลังไตเติ้ลเปิด)
 
 # ---------------- ซับตามเสียงพูด (เวลา = เวลาในคลิปพิธีกร) ----------------
@@ -78,7 +79,7 @@ EDL = [
     ("B", 13.85, 1.00, 0.55, "fit", 0.50),       # SHARE: นา
     ("B", 11.20, 1.25, 0.86, "crop", 0.50),       # SHARE: โคก
     ("B", 16.00, 0.85, 0.55, "crop", 0.55),      # SHARE: ชวนแชร์
-    ("B", 16.90, 1.95, 0.5, "crop", 0.50),       # GIFT: ถือแตงกวา (ตัดก่อนต้นฉบับมืดลง)
+    ("B", 17.20, 1.70, 0.44, "crop", 0.50),      # GIFT: ถือแตงกวา (เริ่มหลังรอยตัด 17.17 จบก่อนต้นฉบับมืดลง)
     ("Bstill", 0.30, 4.00, 1.0, "crop", 0.50),   # ปิด: ผู้หญิงกลางทุ่ง
 ]
 
@@ -135,20 +136,57 @@ def render_run(text, kind, size):
         return out, int(size * 0.80) + pad
     s = int(size * 1.10) if kind == "k" else size
     f = font(F_XBOLD if kind == "k" else F_BOLD, s)
-    stroke = max(3, int(s * 0.12))
+    return text3d(text, f, s, kind == "k")
+
+
+# ตัวหนังสือมีมิติ: หน้าไล่สี + ขอบดำหนา + ความหนาแบบ 3D (extrude) + ไฮไลต์ขอบบน + เงา
+FACE = {False: ((255, 255, 255), (214, 224, 238)), True: ((255, 244, 120), (255, 176, 0))}
+SIDE = {False: ((150, 160, 185), (55, 60, 85)), True: ((225, 120, 0), (120, 50, 0))}
+
+
+def text3d(text, f, s, kw):
+    stroke = max(3, int(s * 0.065))
+    depth = max(4, int(s * 0.13))
     asc, desc = f.getmetrics()
-    w = int(f.getlength(text)) + stroke * 2 + 16
-    hgt = asc + desc + stroke * 2 + int(s * 0.35)
+    w = int(f.getlength(text)) + stroke * 2 + depth + 24
+    hgt = asc + desc + stroke * 2 + depth + int(s * 0.40)
     base = stroke + int(s * 0.25) + asc
     x0 = stroke + 8
-    im = Image.new("RGBA", (w, hgt), (0, 0, 0, 0))
-    sh = Image.new("RGBA", (w, hgt), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).text((x0 + s * 0.05, base + s * 0.07), text, font=f, anchor="ls",
-                            fill=(0, 0, 0, 170), stroke_width=stroke, stroke_fill=(0, 0, 0, 170))
-    sh = sh.filter(ImageFilter.GaussianBlur(s * 0.05))
-    ImageDraw.Draw(im).text((x0, base), text, font=f, anchor="ls",
-                            fill=YELLOW if kind == "k" else WHITE, stroke_width=stroke, stroke_fill=(0, 0, 0))
-    return Image.alpha_composite(sh, im), base
+
+    def mask(dx=0, dy=0, sw=0):
+        m = Image.new("L", (w, hgt), 0)
+        ImageDraw.Draw(m).text((x0 + dx, base + dy), text, font=f, anchor="ls", fill=255,
+                               stroke_width=sw, stroke_fill=255)
+        return m
+
+    out = Image.new("RGBA", (w, hgt), (0, 0, 0, 0))
+    # เงาฟุ้ง
+    sh = mask(depth + s * 0.06, depth + s * 0.10, stroke).filter(ImageFilter.GaussianBlur(s * 0.07))
+    out.paste((0, 0, 0, 255), (0, 0), sh.point(lambda v: int(v * 0.55)))
+    # ความหนา (ชั้นซ้อนลงขวา-ล่าง ไล่สีเข้มขึ้น) + ขอบดำรอบนอกสุด
+    c0, c1 = SIDE[kw]
+    out.paste((0, 0, 0), (0, 0), mask(depth * 0.7, depth, stroke + 2))
+    for i in range(depth, 0, -1):
+        t = i / depth
+        col = tuple(int(c0[j] * (1 - t) + c1[j] * t) for j in range(3))
+        out.paste(col, (0, 0), mask(i * 0.7, i, stroke))
+    # ขอบดำหน้า (บางกว่าเดิม ให้เห็นความหนา)
+    out.paste((0, 0, 0), (0, 0), mask(0, 0, stroke))
+    # หน้าตัวอักษรไล่สีบน->ล่าง
+    top, bot = FACE[kw]
+    yy = np.linspace(0, 1, hgt)[:, None]
+    g0 = (base - asc) / hgt
+    g1 = base / hgt
+    tt = np.clip((yy - g0) / max(g1 - g0, 1e-3), 0, 1)
+    grad = np.zeros((hgt, w, 3), np.uint8)
+    for j in range(3):
+        grad[..., j] = (top[j] * (1 - tt) + bot[j] * tt).astype(np.uint8)
+    face = mask()
+    out.paste(Image.fromarray(grad), (0, 0), face)
+    # ไฮไลต์ขอบบน (bevel)
+    hl = np.clip(np.asarray(face, np.int16) - np.asarray(mask(0, max(2, s // 28)), np.int16), 0, 255)
+    out.paste((255, 255, 255), (0, 0), Image.fromarray((hl * 0.75).astype(np.uint8)))
+    return out, base
 
 
 class Caption:
@@ -368,7 +406,7 @@ def build_audio(a_path, total, cue_times, out_wav):
     t = np.arange(N) / SR
     talk = ((t > A_OFFSET - 0.3) & (t < A_OFFSET + len(a) / SR + 0.2)).astype(np.float32)
     talk = np.convolve(talk, np.ones(SR // 3) / (SR // 3), "same")
-    gain = 0.30 - 0.20 * talk                         # เพลงเบาลงตอนพูด
+    gain = 0.38 - 0.26 * talk                         # เพลงเบาลงตอนพูด
     gain *= np.clip(t / 0.6, 0, 1) * np.clip((total - t) / 1.5, 0, 1)
     music = music * gain
     sfx = np.zeros(N, np.float32)
@@ -400,6 +438,7 @@ def main():
         "9x16": dict(W=1080, H=1920, sub_size=78, sub_max=940, sub_y=1390, chip_xy=(60, 230), chip_size=40,
                      title_y=640, t_sizes=(96, 54, 40), t_max=960),
     }
+    layouts = {k: v for k, v in layouts.items() if k in OUTPUTS}
     caps = {k: {} for k in layouts}
     for k, L in layouts.items():
         for ev in events:
@@ -411,7 +450,7 @@ def main():
         caps[k]["__chips"] = {c: chip(c, L["chip_size"]) for _, _, c, _ in SECTIONS if c}
 
     wav = os.path.join(out_dir, "_audio.wav")
-    cues = [ev[0] for ev in events] + [0.15, 1.6]
+    cues = []  # ไม่ใส่เสียงเอฟเฟกต์ตอนข้อความขึ้น
     build_audio(a_path, total, cues, wav)
 
     writers = {}

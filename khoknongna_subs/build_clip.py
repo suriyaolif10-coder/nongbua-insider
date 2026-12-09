@@ -37,7 +37,7 @@ SUBS = [
     (1.74, 4.05, "[ธันวานี้] ไม่มีที่ไปใช่ไหม"),
     (4.43, 5.82, "[โคก หนอง นา] ของเราวันนี้ 🌾"),
     (5.88, 7.58, "พร้อมแล้วที่จะจัดกิจกรรม"),
-    (7.96, 9.50, "ต้อนรับ[ปีใหม่] 🎄"),
+    (7.96, 9.50, "ต้อนรับ[ปีใหม่]"),
     (9.93, 12.40, "วันนี้เราจะพาทุกท่านนะครับ"),
     (12.89, 14.06, "มาชม[โคก หนอง นา]"),
     (14.29, 15.10, "จาก[ศูนย์เรียนรู้]เล็กๆ"),
@@ -55,7 +55,7 @@ SECTIONS = [
     (32.41, 33.80, "SHARE", "พาชม หนอง - นา - [โคก]"),
     (33.86, 35.35, "SHARE", "ชวน[แชร์]"),
     (35.45, 39.20, "🎁 GIFT", "🎁 รับ[ของขวัญ]\nผักสดๆ จากแปลง"),
-    (39.35, 43.10, "", "🎄 ชวนมาเทศกาล[คริสต์มาส ปีใหม่]\n[ธันวาคม 2569]"),
+    (39.35, 43.10, "", "ชวนมาเทศกาล[ปีใหม่]\n[ธันวาคม 2569]"),
 ]
 
 TITLE = ["[โคก หนอง นา] Next Step",
@@ -320,24 +320,6 @@ def to_vertical(img, mode, cx):
 
 
 # ============================ เสียง ============================
-def ks(freq, dur, seed, bright=0.5, decay=0.996):
-    """Karplus-Strong (เวกเตอร์) = เสียงพิณ"""
-    rng = np.random.default_rng(seed)
-    p = max(2, int(SR / freq))
-    n = int(SR * dur)
-    out = np.zeros(n + p * 2, np.float32)
-    nz = rng.uniform(-1, 1, p).astype(np.float32)
-    out[:p] = np.convolve(nz, [bright, 1 - bright], "same")
-    s = p
-    while s < n:
-        e = min(s + p - 1, n)
-        out[s:e] = decay * 0.5 * (out[s - p:e - p] + out[s - p + 1:e - p + 1])
-        s = e
-    out = out[:n]
-    out[:120] *= np.linspace(0, 1, 120)
-    return out
-
-
 def make_music(dur):
     N = int(SR * dur)
     t = np.arange(N) / SR
@@ -348,26 +330,29 @@ def make_music(dur):
         for h in range(1, 10):
             dr += (1 / h) * (1.2 if h % 2 else 0.8) * np.sin(h * ph + k * h)
     dr *= (0.7 + 0.3 * np.sin(2 * np.pi * t / 2.8) ** 2) * 0.05
-    # พิณ: ลายเพนทาโทนิก วนซ้ำ
+    # แคน (ทำนอง): ลิ้นโลหะ ฮาร์โมนิกเยอะ เป่าต่อเนื่องแบบเลกาโต — ไม่มีเสียงพิณ
     sc = [220, 261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3]
-    pat = [4, 5, 6, 5, 4, 3, 4, None, 6, 7, 8, 7, 6, 5, 4, None,
-           3, 4, 5, 4, 3, 2, 3, None, 4, 3, 2, 1, 0, 2, 0, None]
+    pat = [4, 5, 6, 5, 4, 3, 4, 4, 6, 7, 8, 7, 6, 5, 4, 4,
+           3, 4, 5, 4, 3, 2, 3, 3, 4, 3, 2, 1, 0, 2, 0, 0]
     beat = 60 / 96 / 2
-    phin = np.zeros(N, np.float32)
+    step = beat * 2
+    mel = np.zeros(N, np.float32)
+    rng2 = np.random.default_rng(11)
     i = 0
     tt = 0.2
-    while tt < dur - 0.5:
-        nidx = pat[i % len(pat)]
-        if nidx is not None:
-            s = ks(sc[nidx], 1.6, i) * (0.55 if i % 2 == 0 else 0.42)
-            a = int(tt * SR)
-            phin[a:a + len(s)] += s[: N - a]
-        if i % 4 == 0:  # สายโดรนของพิณ
-            s = ks(110, 1.2, 1000 + i, bright=0.3) * 0.2
-            a = int(tt * SR)
-            phin[a:a + len(s)] += s[: N - a]
+    while tt < dur - 0.3:
+        f0 = sc[pat[i % len(pat)]]
+        n = int((step + 0.06) * SR)
+        tm = np.arange(n) / SR
+        ph = 2 * np.pi * f0 * tm + 0.25 * np.sin(2 * np.pi * 5.2 * tm)
+        tone = sum((1 / h) * (1.3 if h % 2 else 0.7) * np.sin(h * ph) for h in range(1, 11))
+        env = np.minimum(1, tm / 0.04) * np.minimum(1, (tm[-1] - tm) / 0.08)
+        breath = np.convolve(rng2.standard_normal(n), np.ones(20) / 20, "same") * 0.25
+        note = (tone * 0.22 + breath * 0.1) * env * (1.0 if i % 2 == 0 else 0.85)
+        a = int(tt * SR)
+        mel[a:a + n] += note[: max(0, N - a)].astype(np.float32)
         i += 1
-        tt += beat
+        tt += step
     # ฉิ่ง
     ching = np.zeros(N, np.float32)
     rng = np.random.default_rng(4)
@@ -378,7 +363,7 @@ def make_music(dur):
         s = (np.sin(2 * np.pi * 2630 * tm) + 0.6 * np.sin(2 * np.pi * 3910 * tm)) * np.exp(-tm * 18)
         s *= 0.07 if k % 2 else 0.11
         ching[a:a + m] += s[: max(0, N - a)]
-    mix = phin * 0.5 + dr + ching
+    mix = mel * 0.5 + dr + ching
     return mix / (np.abs(mix).max() + 1e-9)
 
 
@@ -406,7 +391,7 @@ def build_audio(a_path, total, cue_times, out_wav):
     t = np.arange(N) / SR
     talk = ((t > A_OFFSET - 0.3) & (t < A_OFFSET + len(a) / SR + 0.2)).astype(np.float32)
     talk = np.convolve(talk, np.ones(SR // 3) / (SR // 3), "same")
-    gain = 0.38 - 0.26 * talk                         # เพลงเบาลงตอนพูด
+    gain = 0.32 - 0.24 * talk                         # เพลงเบาลงตอนพูด
     gain *= np.clip(t / 0.6, 0, 1) * np.clip((total - t) / 1.5, 0, 1)
     music = music * gain
     sfx = np.zeros(N, np.float32)

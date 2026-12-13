@@ -33,7 +33,7 @@ EDL = [
     ("play", 15.00, 3.00, "v", "น้าๆ ก็[ม่วนจอย]นำ ✌️", {}),
     ("play", 19.00, 1.50, "v", "ส่วนคนนี้...\n[ม่วนกับของกิน] 🍗", {}),
     ("play", 26.00, 3.50, "land", "[ม่วน]ทั้งงาน! 🎉", {}),
-    ("freeze", 6.50, 2.40, "v", "สรุป... [แฟนคลับตาหมู]\nตัวจริง 😆", {"zoom": (0.35, 0.32, 1.30), "stamp2": "จบข่าว", "sfx": "u3"}),
+    ("freeze", 6.50, 2.40, "v", "สรุป... [แฟนคลับตาหมู]\nตัวจริง 😆", {"zoom": (0.35, 0.32, 1.30), "stamp2": "จบทริปแบบม่วนจอย", "sfx": "u3"}),
 ]
 
 
@@ -126,8 +126,8 @@ def main():
                 st = stamp(fx["stamp"], age - 0.25)
                 fr.alpha_composite(st, (OW // 2 - st.width // 2, 250 - st.height // 2))
             if "stamp2" in fx and age > 0.9:
-                st = stamp(fx["stamp2"], age - 0.9, color=(20, 20, 20), angle=8)
-                fr.alpha_composite(st, (OW - 300 - st.width // 2, 260 - st.height // 2))
+                st = stamp(fx["stamp2"], age - 0.9, color=(20, 20, 20), angle=6, size=95)
+                fr.alpha_composite(st, (OW // 2 - st.width // 2, 250 - st.height // 2))
             if cap:
                 im = cap.image(age)
                 y = OH - 330 - im.height // 2

@@ -80,15 +80,17 @@ def zoom(img, cx, cy, s):
     return img.resize((W, H), Image.BICUBIC, box=(x, y, x + w, y + h))
 
 
-def stamp(text, age, color=(230, 30, 40), angle=-12):
-    f = font(F_XBOLD, 150)
+def stamp(text, age, color=(230, 30, 40), angle=-12, size=150):
+    f = font(F_XBOLD, size)
     tw = int(f.getlength(text))
-    pad = 40
-    im = Image.new("RGBA", (tw + pad * 2 + 20, 250), (0, 0, 0, 0))
+    k = size / 150
+    pad = int(40 * k)
+    hh = int(250 * k)
+    im = Image.new("RGBA", (tw + pad * 2 + 20, hh), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((10, 10, tw + pad * 2 + 10, 240), radius=30, outline=color + (255,), width=14,
-                        fill=(255, 255, 255, 60))
-    d.text((pad + 10, 200), text, font=f, anchor="ls", fill=color + (255,))
+    d.rounded_rectangle((10, 10, tw + pad * 2 + 10, hh - 10), radius=int(30 * k), outline=color + (255,),
+                        width=max(6, int(14 * k)), fill=(255, 255, 255, 60))
+    d.text((pad + 10, int(200 * k)), text, font=f, anchor="ls", fill=color + (255,))
     im = im.rotate(angle, expand=True, resample=Image.BICUBIC)
     # ปั๊มลงแรง: ใหญ่ -> พอดี
     a = max(age, 0)

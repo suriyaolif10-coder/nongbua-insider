@@ -26,13 +26,13 @@ SHOW = "ปากว่าตาขยิบ 😉"
 EDL = [
     ("play", 0.00, 2.00, 1.0, "home", "ชวนไปดู[คอนเสิร์ต] 🎤", {}),
     ("play", 2.00, 2.00, 1.0, "band", "ตอนแรกบอกว่า...", {}),
-    ("freeze", 4.00, 1.80, 1.0, "band", "\"[ไม่ชอบ]หรอก\" 😒", {"zoom": (0.63, 0.42, 1.45), "stamp": "ไม่ชอบ!", "sfx": "scratch", "gray": True}),
+    ("freeze", 4.00, 1.80, 1.0, "band", "\"[ไม่ชอบ]หรอก\" 😒", {"zoom": (0.63, 0.42, 1.45), "stamp": "ไม่ชอบ!", "sfx": "u1", "sfx_at": 0.25, "gray": True}),
     ("card", 0, 1.10, 1.0, None, "", {"sfx": "whoosh"}),
-    ("play", 12.10, 1.30, 1.0, "band", "ไหนว่า[ไม่ชอบ]??? 😂", {"punch": (0.75, 0.70, 1.35), "sfx": "boing"}),
-    ("play", 13.40, 1.60, 1.0, "band", "[มีความสุขสุดๆ] 😍", {"hearts": True, "sfx": "ding"}),
+    ("play", 12.10, 1.30, 1.0, "band", "ไหนว่า[ไม่ชอบ]??? 😂", {"punch": (0.75, 0.70, 1.35), "sfx": "u2"}),
+    ("play", 13.40, 1.60, 1.0, "band", "[มีความสุขสุดๆ] 😍", {"hearts": True, "sfx": "u4"}),
     ("play", 15.00, 6.00, 2.0, "band", "ถ่ายไม่หยุดเลยจ้า 📱", {"badge": "เร่ง x2 🚀"}),
     ("play", 21.00, 6.40, 1.0, "band", "[แฟนคลับตัวจริง] ❤️", {}),
-    ("freeze", 12.50, 2.40, 1.0, "band", "สรุป... [ชอบมาก!] 😆", {"zoom": (0.75, 0.70, 1.30), "stamp2": "จบข่าว", "sfx": "ding"}),
+    ("freeze", 12.50, 2.40, 1.0, "band", "สรุป... [ชอบมาก!] 😆", {"zoom": (0.75, 0.70, 1.30), "stamp2": "จบข่าว", "sfx": "u3"}),
 ]
 
 
@@ -137,7 +137,24 @@ def place_caption(fr, cap, age):
 
 
 # ============================ เสียง ============================
+# เสียงตลกจากไฟล์ผู้ใช้ (python make_joke.py SRC OUT SFX.mp3): เวลาเริ่ม-จบของแต่ละเสียงในไฟล์
+USER_SFX = {"u1": (0.25, 1.40),   # เสียงกระแทก/ดนตรีสั้น
+            "u2": (1.90, 3.10),   # "โอ้โห"
+            "u3": (3.22, 5.95),   # เสียงดนตรียาว
+            "u4": (6.02, 7.05)}   # "โอ้ว!"
+SFX_FILE = sys.argv[3] if len(sys.argv) > 3 else None
+
+
 def sfx(kind):
+    if kind in USER_SFX:
+        a, b = USER_SFX[kind]
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a), "-to", str(b), "-i", SFX_FILE,
+                              "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32).copy()
+        f = int(0.01 * SR)
+        x[:f] *= np.linspace(0, 1, f)
+        x[-f:] *= np.linspace(1, 0, f)
+        return x / max(np.abs(x).max(), 1e-6) * 0.7
     t = np.arange(int(SR * {"scratch": 0.55, "whoosh": 0.6, "boing": 0.7, "ding": 1.2}[kind])) / SR
     rng = np.random.RandomState(1)
     if kind == "scratch":  # แผ่นเสียงสะดุด
@@ -209,7 +226,7 @@ def main():
         a[-fade:] *= np.linspace(1, 0, fade)[:, None]
         audio.append(a)
         if "sfx" in fx:
-            cues.append((T + (0.0 if kind != "play" else 0.05), fx["sfx"]))
+            cues.append((T + fx.get("sfx_at", 0.0 if kind != "play" else 0.05), fx["sfx"]))
 
         for i, fr in enumerate(frames):
             age = i / FPS
@@ -260,6 +277,8 @@ def main():
         i1 = min(len(mix), i0 + len(s))
         mix[i0:i1] *= 0.55
         mix[i0:i1] += s[: i1 - i0, None] * 0.9
+    fo = int(0.4 * SR)  # เฟดท้ายคลิป
+    mix[-fo:] *= np.linspace(1, 0, fo)[:, None]
     peak = np.abs(mix).max()
     if peak > 0.98:
         mix *= 0.98 / peak

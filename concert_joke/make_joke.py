@@ -23,7 +23,7 @@ VERT = "--vertical" in sys.argv  # แนวตั้ง 9:16 (1080x1920)
 OW, OH = (1080, 1920) if VERT else (W, H)
 VY = 420  # แนวตั้ง: ตำแหน่งบนของภาพวิดีโอสี่เหลี่ยมจัตุรัส
 BAND = "crop=720:404:0:438"  # ภาพแนวนอนที่อยู่กลางคลิปแนวตั้ง (ตัดขอบดำ)
-SHOW = "ปากว่าตาขยิบ 😉"
+SHOW = None  # ชื่อรายการมุมจอ (None = ไม่แสดง)
 
 # ชนิด: play = เล่นปกติ, freeze = ภาพนิ่ง (ซูม), card = ไตเติ้ลคั่น
 # (ชนิด, เวลาต้นฉบับ, ความยาวต้นฉบับ/ความยาวนิ่ง, speed, รูปแบบภาพ, คำบรรยาย, เอฟเฟกต์)
@@ -34,7 +34,7 @@ EDL = [
     ("card", 0, 1.10, 1.0, None, "", {"sfx": "whoosh"}),
     ("play", 12.10, 1.30, 1.0, "band", "ไหนว่า[ไม่ชอบ]??? 😂", {"punch": (0.75, 0.70, 1.35), "sfx": "u2", "vcx": 0.70}),
     ("play", 13.40, 1.60, 1.0, "band", "[มีความสุขสุดๆ] 😍", {"hearts": True, "sfx": "u4", "vcx": 0.62}),
-    ("play", 15.00, 6.00, 2.0, "band", "ถ่ายไม่หยุดเลยจ้า 📱", {"badge": "เร่ง x2 🚀", "vcx": 0.62}),
+    ("play", 15.00, 6.00, 2.0, "band", "ถ่ายไม่หยุดเลยจ้า 📱", {"vcx": 0.62}),
     ("play", 21.00, 6.40, 1.0, "band", "[แฟนคลับตัวจริง] ❤️", {"vcx": 0.55}),
     ("freeze", 12.50, 2.40, 1.0, "band", "สรุป... [ชอบมาก!] 😆", {"zoom": (0.75, 0.70, 1.30), "stamp2": "จบข่าว", "sfx": "u3", "vcx": 0.70}),
 ]
@@ -219,8 +219,8 @@ def main():
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}",
                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
                             "-pix_fmt", "yuv420p", tmp_v], stdin=subprocess.PIPE)
-    show_chip = chip(SHOW, 40)
-    show_big = Caption("[ปากว่าตาขยิบ] 😉", 130, OW - 100).image(1.0) if VERT else None
+    show_chip = chip(SHOW, 40) if SHOW else None
+    show_big = Caption(SHOW, 130, OW - 100).image(1.0) if SHOW and VERT else None
     audio, cues = [], []
     T = 0.0
     for kind, t0, dur, speed, mode, text, fx in EDL:
@@ -288,7 +288,7 @@ def main():
                 fr.alpha_composite(b, (OW - b.width - 40, VY + 30 if VERT else 50))
             if cap:
                 place_caption(fr, cap, age)
-            if kind != "card":
+            if kind != "card" and SHOW:
                 if VERT:
                     fr.alpha_composite(show_big, ((OW - show_big.width) // 2, VY - show_big.height - 30))
                 else:

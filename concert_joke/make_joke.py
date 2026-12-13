@@ -18,6 +18,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from build_clip import Caption, chip, font, render_run, F_XBOLD  # noqa: E402
 
 W, H, FPS, SR = 1920, 1080, 30, 48000
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+VERT = "--vertical" in sys.argv  # แนวตั้ง 9:16 (1080x1920)
+OW, OH = (1080, 1920) if VERT else (W, H)
+VY = 420  # แนวตั้ง: ตำแหน่งบนของภาพวิดีโอสี่เหลี่ยมจัตุรัส
 BAND = "crop=720:404:0:438"  # ภาพแนวนอนที่อยู่กลางคลิปแนวตั้ง (ตัดขอบดำ)
 SHOW = "ปากว่าตาขยิบ 😉"
 
@@ -25,14 +29,14 @@ SHOW = "ปากว่าตาขยิบ 😉"
 # (ชนิด, เวลาต้นฉบับ, ความยาวต้นฉบับ/ความยาวนิ่ง, speed, รูปแบบภาพ, คำบรรยาย, เอฟเฟกต์)
 EDL = [
     ("play", 0.00, 2.00, 1.0, "home", "ชวนไปดู[คอนเสิร์ต] 🎤", {}),
-    ("play", 2.00, 2.00, 1.0, "band", "ตอนแรกบอกว่า...", {}),
-    ("freeze", 4.00, 1.80, 1.0, "band", "\"[ไม่ชอบ]หรอก\" 😒", {"zoom": (0.63, 0.42, 1.45), "stamp": "ไม่ชอบ!", "sfx": "u1", "sfx_at": 0.25, "gray": True}),
+    ("play", 2.00, 2.00, 1.0, "band", "ตอนแรกบอกว่า...", {"vcx": 0.62}),
+    ("freeze", 4.00, 1.80, 1.0, "band", "\"[ไม่ชอบ]หรอก\" 😒", {"zoom": (0.63, 0.42, 1.45), "stamp": "ไม่ชอบ!", "sfx": "u1", "sfx_at": 0.25, "gray": True, "vcx": 0.63}),
     ("card", 0, 1.10, 1.0, None, "", {"sfx": "whoosh"}),
-    ("play", 12.10, 1.30, 1.0, "band", "ไหนว่า[ไม่ชอบ]??? 😂", {"punch": (0.75, 0.70, 1.35), "sfx": "u2"}),
-    ("play", 13.40, 1.60, 1.0, "band", "[มีความสุขสุดๆ] 😍", {"hearts": True, "sfx": "u4"}),
-    ("play", 15.00, 6.00, 2.0, "band", "ถ่ายไม่หยุดเลยจ้า 📱", {"badge": "เร่ง x2 🚀"}),
-    ("play", 21.00, 6.40, 1.0, "band", "[แฟนคลับตัวจริง] ❤️", {}),
-    ("freeze", 12.50, 2.40, 1.0, "band", "สรุป... [ชอบมาก!] 😆", {"zoom": (0.75, 0.70, 1.30), "stamp2": "จบข่าว", "sfx": "u3"}),
+    ("play", 12.10, 1.30, 1.0, "band", "ไหนว่า[ไม่ชอบ]??? 😂", {"punch": (0.75, 0.70, 1.35), "sfx": "u2", "vcx": 0.70}),
+    ("play", 13.40, 1.60, 1.0, "band", "[มีความสุขสุดๆ] 😍", {"hearts": True, "sfx": "u4", "vcx": 0.62}),
+    ("play", 15.00, 6.00, 2.0, "band", "ถ่ายไม่หยุดเลยจ้า 📱", {"badge": "เร่ง x2 🚀", "vcx": 0.62}),
+    ("play", 21.00, 6.40, 1.0, "band", "[แฟนคลับตัวจริง] ❤️", {"vcx": 0.55}),
+    ("freeze", 12.50, 2.40, 1.0, "band", "สรุป... [ชอบมาก!] 😆", {"zoom": (0.75, 0.70, 1.30), "stamp2": "จบข่าว", "sfx": "u3", "vcx": 0.70}),
 ]
 
 
@@ -44,6 +48,9 @@ def read_frames(path, t0, dur, speed, mode):
     if mode == "band":
         vf += f"scale={W}:{H}:flags=lanczos"
         size = (W, H)
+    elif VERT:
+        vf += f"scale={OW}:{OH}:flags=lanczos"
+        size = (OW, OH)
     else:
         vf += "scale=608:1080:flags=lanczos"
         size = (608, H)
@@ -53,7 +60,7 @@ def read_frames(path, t0, dur, speed, mode):
     frames = [Image.fromarray(f) for f in fr]
     while len(frames) < n:
         frames.append(frames[-1])
-    if mode == "home":  # คลิปแนวตั้ง: วางกลาง พื้นหลังเบลอ
+    if mode == "home" and not VERT:  # คลิปแนวตั้ง: วางกลาง พื้นหลังเบลอ
         out = []
         for f in frames:
             bg = f.resize((W, int(W * 1080 / 608)), Image.BILINEAR).crop((0, 600, W, 600 + H))
@@ -93,8 +100,20 @@ def stamp(text, age, color=(230, 30, 40), angle=-12):
     return im
 
 
+def to_vertical(fr, cx):
+    """ภาพแนวนอน -> แนวตั้ง: จัตุรัส 1080 ตรงกลาง (ไม่ซูมเพิ่ม ภาพไม่แตกกว่าเดิม) + พื้นหลังเบลอ"""
+    x = int(min(max(cx * W - 540, 0), W - 1080))
+    sq = fr.crop((x, 0, x + 1080, 1080))
+    bx = int(min(max(cx * W - 304, 0), W - 608))
+    bg = fr.crop((bx, 0, bx + 608, 1080)).resize((135, 240), Image.BILINEAR)
+    bg = bg.filter(ImageFilter.GaussianBlur(5)).resize((OW, OH), Image.BILINEAR).point(lambda v: int(v * 0.5))
+    bg.paste(sq, (0, VY))
+    return bg
+
+
 def burst_bg(t):
     """พื้นหลังลำแสงหมุนแบบรายการทีวี"""
+    W, H = OW, OH
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     ang = np.arctan2(yy - H / 2, xx - W / 2) + t * 1.2
     ray = (np.sin(ang * 12) > 0)
@@ -124,8 +143,8 @@ def draw_hearts(fr, age):
         a = age - rd * 0.8
         if a < 0:
             continue
-        x = int(100 + rx * (W - 300) + 40 * np.sin(a * 4 + i))
-        y = int(H + 80 - a * 650)
+        x = int(60 + rx * (OW - 220) + 40 * np.sin(a * 4 + i))
+        y = int(OH + 80 - a * 650 * OH / 1080)
         sz = 70 + int(60 * rx)
         e = emoji("😍" if i % 3 == 0 else "❤️"[0], sz)
         fr.alpha_composite(e, (x, y))
@@ -133,7 +152,10 @@ def draw_hearts(fr, age):
 
 def place_caption(fr, cap, age):
     im = cap.image(age)
-    fr.alpha_composite(im, ((W - im.width) // 2, H - 40 - im.height))
+    if VERT:
+        fr.alpha_composite(im, ((OW - im.width) // 2, VY + 1080 + 60))
+    else:
+        fr.alpha_composite(im, ((W - im.width) // 2, H - 40 - im.height))
 
 
 # ============================ เสียง ============================
@@ -142,7 +164,7 @@ USER_SFX = {"u1": (0.25, 1.40),   # เสียงกระแทก/ดนต�
             "u2": (1.90, 3.10),   # "โอ้โห"
             "u3": (3.22, 5.95),   # เสียงดนตรียาว
             "u4": (6.02, 7.05)}   # "โอ้ว!"
-SFX_FILE = sys.argv[3] if len(sys.argv) > 3 else None
+SFX_FILE = ARGS[2] if len(ARGS) > 2 else None
 
 
 def sfx(kind):
@@ -190,18 +212,19 @@ def seg_audio(path, t0, dur, speed):
 
 # ============================ ประกอบ ============================
 def main():
-    src, out = sys.argv[1], sys.argv[2]
+    src, out = ARGS[0], ARGS[1]
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     tmp_v = out + ".v.mp4"
     tmp_a = out + ".a.wav"
-    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}",
                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
                             "-pix_fmt", "yuv420p", tmp_v], stdin=subprocess.PIPE)
     show_chip = chip(SHOW, 40)
+    show_big = Caption("[ปากว่าตาขยิบ] 😉", 130, OW - 100).image(1.0) if VERT else None
     audio, cues = [], []
     T = 0.0
     for kind, t0, dur, speed, mode, text, fx in EDL:
-        cap = Caption(text, 96, 1700) if text else None
+        cap = Caption(text, 96 if not VERT else 100, 1700 if not VERT else OW - 80) if text else None
         if kind == "play":
             frames = read_frames(src, t0, dur, speed, mode)
             a = seg_audio(src, t0, dur, speed)
@@ -243,25 +266,33 @@ def main():
                 if age < 0.5:  # สั่นกล้อง
                     dx = int(14 * np.sin(age * 70) * (1 - age / 0.5))
                     fr = fr.transform((W, H), Image.AFFINE, (1, 0, dx, 0, 1, 0))
+            if VERT and mode == "band":
+                fr = to_vertical(fr, fx.get("vcx", 0.6))
             fr = fr.convert("RGBA")
             if kind == "card":
-                c = Caption("🕐 [ผ่านไป 5 นาที...]", 150, 1700).image(age)
-                fr.alpha_composite(c, ((W - c.width) // 2, (H - c.height) // 2))
+                c = Caption("🕐 [ผ่านไป 5 นาที...]", 150, OW - 80).image(age)
+                fr.alpha_composite(c, ((OW - c.width) // 2, (OH - c.height) // 2))
             if fx.get("hearts"):
                 draw_hearts(fr, age)
             if "stamp" in fx and age > 0.25:
                 st = stamp(fx["stamp"], age - 0.25)
-                fr.alpha_composite(st, (W // 2 - st.width // 2 - 420, 180 - (st.height - 300) // 2))
+                if VERT:
+                    fr.alpha_composite(st, (OW // 2 - st.width // 2, VY + 40 - (st.height - 300) // 2))
+                else:
+                    fr.alpha_composite(st, (W // 2 - st.width // 2 - 420, 180 - (st.height - 300) // 2))
             if "stamp2" in fx and age > 0.9:
                 st = stamp(fx["stamp2"], age - 0.9, color=(20, 20, 20), angle=8)
-                fr.alpha_composite(st, (300 - st.width // 2, 260 - st.height // 2))
+                fr.alpha_composite(st, (300 - st.width // 2, (VY + 160 if VERT else 260) - st.height // 2))
             if "badge" in fx:
                 b = chip(fx["badge"], 56)
-                fr.alpha_composite(b, (W - b.width - 50, 50))
+                fr.alpha_composite(b, (OW - b.width - 40, VY + 30 if VERT else 50))
             if cap:
                 place_caption(fr, cap, age)
             if kind != "card":
-                fr.alpha_composite(show_chip, (40, 40))
+                if VERT:
+                    fr.alpha_composite(show_big, ((OW - show_big.width) // 2, VY - show_big.height - 30))
+                else:
+                    fr.alpha_composite(show_chip, (40, 40))
             enc.stdin.write(fr.convert("RGB").tobytes())
         T += n / FPS
         print(f"{kind:6s} {t0:6.2f} -> จบที่ {T:6.2f}s  {text}")
